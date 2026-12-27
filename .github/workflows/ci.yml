@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: crystal-lang/install-crystal@v7
+      - uses: crystal-lang/install-crystal@v1
         with:
           crystal: latest
       - name: Install libsecp256k1
@@ -32,7 +32,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: crystal-lang/install-crystal@v7
+      - uses: crystal-lang/install-crystal@v1
         with:
           crystal: latest
       - name: Install libsecp256k1
@@ -53,6 +53,7 @@ jobs:
           msystem: UCRT64
           update: true
           install: >-
+            git
             mingw-w64-ucrt-x86_64-crystal
             mingw-w64-ucrt-x86_64-shards
             mingw-w64-ucrt-x86_64-gcc
