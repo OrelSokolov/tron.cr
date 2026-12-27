@@ -1,5 +1,7 @@
 # tron.cr
 
+[![CI](https://github.com/OrelSokolov/tron.cr/actions/workflows/ci.yml/badge.svg)](https://github.com/OrelSokolov/tron.cr/actions/workflows/ci.yml)
+
 A Crystal port of [tron.rb](https://rubygems.org/gems/tron.rb) **1.2.4**
 — the TRON blockchain toolkit: crypto core (secp256k1 signatures, TRON
 addresses), TronGrid/Tronscan HTTP client services, Solidity ABI

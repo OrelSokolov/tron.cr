@@ -1,0 +1,73 @@
+# Full spec suite (113 oracle cases replayed 1:1) per OS.
+#
+# The only system dependency is libsecp256k1: apt on Linux (Debian
+# builds it with the recovery module), the `secp256k1` Homebrew formula
+# on macOS. Windows has no MSYS2 package for it, so the job builds
+# v0.8.0 from source into the UCRT64 prefix before the specs run.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  spec-linux:
+    name: crystal spec (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: crystal-lang/install-crystal@v7
+        with:
+          crystal: latest
+      - name: Install libsecp256k1
+        run: sudo apt-get update && sudo apt-get install -y libsecp256k1-dev
+      - run: shards install
+      - run: crystal spec --error-trace
+
+  spec-macos:
+    name: crystal spec (macos-latest)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: crystal-lang/install-crystal@v7
+        with:
+          crystal: latest
+      - name: Install libsecp256k1
+        run: brew install secp256k1
+      - run: shards install
+      - run: crystal spec --error-trace
+
+  spec-windows:
+    name: crystal spec (windows-latest)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-crystal
+            mingw-w64-ucrt-x86_64-shards
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-pkgconf
+            make
+            autoconf
+            automake
+            libtool
+      - name: Build and install libsecp256k1
+        run: |
+          git clone --depth 1 --branch v0.8.0 https://github.com/bitcoin-core/secp256k1
+          cd secp256k1
+          ./autogen.sh
+          ./configure --enable-module-recovery
+          make -j"$(nproc)"
+          make install
+      - run: shards install
+      - run: crystal spec --error-trace
